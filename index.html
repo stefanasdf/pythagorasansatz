@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Satz des Pythagoras – Übung</title>
+<style>
+:root{
+ --ink:#182433;--muted:#637083;--navy:#173a5e;--blue:#1677d2;
+ --green:#18844b;--red:#c73535;--bg:#f3f6fa;--line:#d9e2ec;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 20px}
+header h1{margin:0;font-size:clamp(1.2rem,3vw,1.7rem)}
+header p{margin:5px 0 0;color:#d8e7f5}
+main{max-width:1050px;margin:20px auto;padding:0 14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 14px #173a5e10}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{background:#edf2f7;border-radius:999px;padding:6px 10px;font-size:.88rem;font-weight:700}
+#progress{height:8px;background:#e8edf3;border-radius:20px;overflow:hidden;margin:10px 0 14px}
+#bar{height:100%;width:0;background:#2683d4;transition:width .2s}
+svg{width:100%;height:auto;min-height:300px;display:block}
+.triangle{fill:#edf4fb;stroke:#31465c;stroke-width:3;stroke-linejoin:round}
+.side{stroke:#31465c;stroke-width:5;stroke-linecap:round}
+.sideLabel{font-size:27px;font-weight:800;fill:#17283a;paint-order:stroke;stroke:white;stroke-width:6px;stroke-linejoin:round}
+.rightMark{fill:none;stroke:#65788b;stroke-width:2.5}
+.instructions{color:var(--muted);line-height:1.5}
+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.section:first-child{border:0;padding:0;margin:0}
+.section h2{font-size:1.05rem;margin:0 0 8px}
+.formula{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:#f5f8fc;border:1px solid var(--line);border-radius:12px;padding:14px 10px;margin:14px 0}.equation{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;padding:5px 0}.equation-label{font-size:.78rem;color:var(--muted);font-weight:700;min-width:25px}.equation .slot{font-size:clamp(1.2rem,3.5vw,1.8rem)}.equation input{width:45px;height:43px}.equation .operator{font-size:clamp(1.15rem,3.5vw,1.7rem)}
+.slot{display:inline-flex;align-items:flex-start;gap:2px;font-size:clamp(1.5rem,4vw,2.15rem);font-weight:750;white-space:nowrap}
+.slot sup{font-size:.55em;line-height:1}
+.operator{font-size:clamp(1.4rem,4vw,2rem);font-weight:700}
+input{width:56px;height:48px;border:2px solid #aebdcd;border-radius:9px;text-align:center;font-size:1.3rem;font-weight:750;text-transform:lowercase;color:var(--ink);outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1677d220}
+input:disabled{background:#f0f3f6;color:#687789}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#e9eef5;color:var(--ink);margin:3px}
+button:hover{filter:brightness(.97)}
+button.primary{background:var(--navy);color:white}
+button.green{background:#e0f5e9;color:#136b3e}
+button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#feedback{display:none;margin-top:12px;padding:12px;border-radius:10px;line-height:1.45}
+#feedback.good{display:block;background:#e1f5e9;color:#12633a}
+#feedback.bad{display:block;background:#fff0f0;color:#982626}
+#feedback.info{display:block;background:#eaf3ff;color:#174d82}
+.small{font-size:.88rem;color:var(--muted)}
+.hint{background:#fff8e8;border:1px solid #f0dfb6;border-radius:10px;padding:10px;margin-top:12px;font-size:.9rem}
+@media(max-width:780px){main{grid-template-columns:1fr}svg{min-height:240px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Der Satz des Pythagoras</h1>
+ <p>Erkenne die Hypotenuse und die Katheten und setze die richtigen Buchstaben in die Gleichung ein.</p>
+</header>
+<main>
+ <section class="card">
+  <div class="stats">
+   <span class="pill" id="taskCount">Aufgabe 1</span>
+   <span class="pill" id="score">Punkte: 0</span>
+   <span class="pill" id="attempts">Fehlversuche: 0</span>
+  </div>
+  <div id="progress"><div id="bar"></div></div>
+  <svg id="drawing" viewBox="0 0 700 480" role="img" aria-label="Rechtwinkliges Dreieck mit beschrifteten Seiten"></svg>
+  <p class="small">Die drei Buchstaben stehen jeweils direkt bei einer Seite. Der kleine Winkelbogen markiert den rechten Winkel.</p>
+ </section>
+ <section class="card">
+  <div class="section">
+   <h2>Deine Aufgabe</h2>
+   <p class="instructions" id="taskInstruction">Fülle alle drei Gleichungen vollständig aus. Verwende für jede Seite den Buchstaben aus der Zeichnung.</p>
+   <div class="formula" id="formula"></div>
+   <p class="instructions" id="answerHint">Insgesamt sind neun Felder auszufüllen.</p>
+   <div class="actions">
+    <button class="primary" id="check">Antwort überprüfen</button>
+    <button id="reset">Eingabe löschen</button>
+    <button class="green" id="next" disabled>Nächste Aufgabe →</button>
+    <button id="showSolution" hidden>Lösung anzeigen</button>
+   </div>
+   <div id="feedback" aria-live="polite"></div>
+  </div>
+  <div class="section">
+   <h2>Merke</h2>
+   <p class="instructions">Die Hypotenuse liegt immer gegenüber dem rechten Winkel. Die beiden Seiten, die den rechten Winkel einschließen, heißen Katheten.</p>
+   <div class="hint">Achte darauf: Die Hypotenuse steht beim Satz des Pythagoras immer allein auf einer Seite der Gleichung.</div>
+  </div>
+ </section>
+</main>
+<script>
+const svg=document.getElementById('drawing');
+const state={task:1,score:0,wrong:0,checked:false,answers:[],correct:[],sides:[],points:[],mode:0};
+const letters='abcdefghjkmnpqrstuvwxyz'.split('');
+function rand(a,b){return a+Math.random()*(b-a)}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function addSvg(tag,attrs,parent=svg){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ parent.appendChild(el);return el;
+}
+function makeTask(){
+ state.wrong=0;state.checked=false;state.answers=[];
+ document.getElementById('showSolution').hidden=true;
+ document.getElementById('next').disabled=true;
+ const chosen=shuffle(letters).slice(0,3);
+ // Construct a right triangle, then rotate it to a random orientation.
+ const l1=rand(135,225),l2=rand(105,205),rot=rand(0,Math.PI*2);
+ const raw=[[0,0],[l1*Math.cos(rot),l1*Math.sin(rot)],[l2*Math.cos(rot+Math.PI/2),l2*Math.sin(rot+Math.PI/2)]];
+ const minX=Math.min(...raw.map(p=>p[0])),maxX=Math.max(...raw.map(p=>p[0]));
+ const minY=Math.min(...raw.map(p=>p[1])),maxY=Math.max(...raw.map(p=>p[1]));
+ const scale=Math.min(400/(maxX-minX),315/(maxY-minY));
+ const mapped=raw.map(p=>({x:350+(p[0]-(minX+maxX)/2)*scale,y:240+(p[1]-(minY+maxY)/2)*scale}));
+ const C=mapped[0],u=mapped[1],v=mapped[2];
+ const cross=(p,q)=>(p.x-C.x)*(-(q.y-C.y))-(-(p.y-C.y))*(q.x-C.x);
+ const A=cross(u,v)>0?u:v,B=A===u?v:u;
+ state.points=[A,B,C];
+ state.sides=[
+  {p1:1,p2:2,kind:'leg',label:chosen[0]},
+  {p1:0,p2:2,kind:'leg',label:chosen[1]},
+  {p1:0,p2:1,kind:'hyp',label:chosen[2]}
+ ];
+ // Nine answer fields: all three equivalent forms of Pythagoras.
+ const k1=state.sides[0].label,k2=state.sides[1].label,h=state.sides[2].label;
+ state.correctRows=[[k1,k2,h],[k1,h,k2],[k2,h,k1]];
+ renderTriangle();renderFormula();updateUI();
+}
+function renderTriangle(){
+ svg.innerHTML='';
+ const pts=state.points;
+ addSvg('polygon',{points:pts.map(p=>`${p.x},${p.y}`).join(' '),class:'triangle'});
+ const C=pts[2],A=pts[0],B=pts[1];
+ const norm=q=>{let n=Math.hypot(q[0],q[1]);return[q[0]/n,q[1]/n]};
+ const nu=norm([A.x-C.x,A.y-C.y]),nv=norm([B.x-C.x,B.y-C.y]),len=24;
+ const q1=[C.x+nu[0]*len,C.y+nu[1]*len],q2=[q1[0]+nv[0]*len,q1[1]+nv[1]*len],q3=[C.x+nv[0]*len,C.y+nv[1]*len];
+ addSvg('polyline',{points:[q1,q2,q3].map(q=>q.join(',')).join(' '),class:'rightMark'});
+ state.sides.forEach(s=>{
+  const p=pts[s.p1],q=pts[s.p2];
+  addSvg('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,class:'side'});
+  const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y,n=Math.hypot(dx,dy)||1;
+  let ox=dy/n*22,oy=-dx/n*22;
+  // Keep labels away from the extreme edge of the viewBox.
+  const lx=mx+ox,ly=my+oy;
+  const t=addSvg('text',{x:lx,y:ly,'text-anchor':'middle',class:'sideLabel'});
+  t.textContent=s.label;
+ });
+}
+function slot(id){
+ return `<span class="slot"><input id="ans${id}" maxlength="1" autocomplete="off" autocapitalize="none" aria-label="Buchstabe im Feld ${id+1}"><sup>2</sup></span>`;
+}
+function renderFormula(){
+ const f=document.getElementById('formula');
+ const row1=`<div class="equation"><span class="equation-label">I.</span>${slot(0)}<span class="operator">+</span>${slot(1)}<span class="operator">=</span>${slot(2)}</div>`;
+ const row2=`<div class="equation"><span class="equation-label">II.</span>${slot(3)}<span class="operator">=</span>${slot(4)}<span class="operator">−</span>${slot(5)}</div>`;
+ const row3=`<div class="equation"><span class="equation-label">III.</span>${slot(6)}<span class="operator">=</span>${slot(7)}<span class="operator">−</span>${slot(8)}</div>`;
+ f.innerHTML=row1+row2+row3;
+ document.getElementById('taskInstruction').textContent='Fülle alle drei Gleichungen aus. Jede Gleichung muss den Satz des Pythagoras richtig wiedergeben.';
+ document.getElementById('answerHint').textContent='Gleichung I: Kathete² + Kathete² = Hypotenuse². Gleichungen II und III: Jeweils eine Kathete² = Hypotenuse² − andere Kathete².';
+ document.querySelectorAll('#formula input').forEach((el,i)=>el.addEventListener('keydown',e=>{
+  if(e.key==='Enter')checkAnswer();
+  if(e.key.length===1 && i<8){const next=document.getElementById('ans'+(i+1));if(next)setTimeout(()=>next.focus(),0);}
+ }));
+}
+function checkAnswer(){
+ if(state.checked)return;
+ const entered=Array.from({length:9},(_,i)=>(document.getElementById('ans'+i).value||'').trim().toLowerCase());
+ const feedback=document.getElementById('feedback');feedback.style.display='block';
+ if(entered.some(x=>!x)){
+  state.wrong++;
+  feedback.className='bad';
+  feedback.textContent='Unvollständige Antwort: Nicht ausgefüllte Felder zählen als Fehlversuch. Fehlversuche: '+state.wrong+'.';
+  if(state.wrong>=3){
+   document.getElementById('showSolution').hidden=false;
+   feedback.textContent+=' Du kannst jetzt die Lösung anzeigen lassen.';
+  }
+  updateUI();
+  return;
+ }
+ const rows=[entered.slice(0,3),entered.slice(3,6),entered.slice(6,9)];
+ const row1ok=(rows[0][0]===state.correctRows[0][0]&&rows[0][1]===state.correctRows[0][1] || rows[0][0]===state.correctRows[0][1]&&rows[0][1]===state.correctRows[0][0])&&rows[0][2]===state.correctRows[0][2];
+ const sameRow=(given,expected)=>given.every((x,i)=>x===expected[i]);
+ // Gleichung II und III dürfen in beliebiger Reihenfolge stehen.
+ // Es müssen aber weiterhin beide unterschiedlichen Umformungen vorkommen.
+ const rearrangedRowsOk=
+  (sameRow(rows[1],state.correctRows[1])&&sameRow(rows[2],state.correctRows[2])) ||
+  (sameRow(rows[1],state.correctRows[2])&&sameRow(rows[2],state.correctRows[1]));
+ if(row1ok&&rearrangedRowsOk){
+  feedback.className='good';feedback.textContent='Alle drei Gleichungen sind richtig! Du hast die Hypotenuse und beide Katheten korrekt erkannt. Sehr gut! 🎉';
+  state.score++;state.checked=true;
+  document.querySelectorAll('#formula input').forEach(el=>el.disabled=true);
+  document.getElementById('next').disabled=false;
+ }else{
+  state.wrong++;feedback.className='bad';
+  const wrongRows=[];if(!row1ok)wrongRows.push('I');if(!rearrangedRowsOk)wrongRows.push('II/III');
+  feedback.textContent='Noch nicht ganz richtig. Überprüfe Gleichung '+wrongRows.join(' und ')+'. Gleichung II und III dürfen vertauscht sein, aber beide unterschiedlichen Umformungen müssen vorkommen. Fehlversuche: '+state.wrong+'.';
+  if(state.wrong>=3){
+   document.getElementById('showSolution').hidden=false;
+   feedback.textContent+=' Du kannst jetzt die Lösung anzeigen lassen.';
+  }
+ }
+ updateUI();
+}
+function updateUI(){
+ document.getElementById('taskCount').textContent='Aufgabe '+state.task;
+ document.getElementById('score').textContent='Punkte: '+state.score;
+ document.getElementById('attempts').textContent='Fehlversuche: '+state.wrong;
+ document.getElementById('bar').style.width=((state.task-1)%10+1)*10+'%';
+}
+document.getElementById('check').addEventListener('click',checkAnswer);
+document.getElementById('reset').addEventListener('click',()=>{
+ if(state.checked)return;
+ document.querySelectorAll('#formula input').forEach(el=>el.value='');
+ document.getElementById('feedback').className='';
+ document.getElementById('feedback').style.display='none';
+ document.getElementById('ans0').focus();
+});
+document.getElementById('showSolution').addEventListener('click',()=>{
+ const solution=[
+  ...state.correctRows[0],
+  ...state.correctRows[1],
+  ...state.correctRows[2]
+ ];
+ solution.forEach((letter,i)=>{
+  const field=document.getElementById('ans'+i);
+  field.value=letter;
+  field.disabled=true;
+ });
+ state.checked=true;
+ document.getElementById('showSolution').hidden=true;
+ document.getElementById('next').disabled=false;
+ const feedback=document.getElementById('feedback');
+ feedback.className='info';
+ feedback.style.display='block';
+ feedback.textContent='Lösung: In Gleichung I stehen die beiden Katheten links und die Hypotenuse rechts. In Gleichung II und III wird jeweils eine Kathete allein dargestellt. Die beiden umgestellten Gleichungen dürfen vertauscht werden.';
+});
+document.getElementById('next').addEventListener('click',()=>{
+ state.task++;document.getElementById('next').disabled=true;
+ document.getElementById('feedback').className='';
+ document.getElementById('feedback').style.display='none';
+ makeTask();
+});
+makeTask();
+</script>
+</body>
+</html>
